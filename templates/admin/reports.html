@@ -1,0 +1,110 @@
+{% extends "admin/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports & analytics{% endblock %}
+{% block content %}
+<div class="stat-grid four">
+  <div class="stat-box accent"><small>Revenue · 30 days</small><strong>{{ money(kpis.revenue) }}</strong>
+    <span class="stat-sub">net of cancellations</span></div>
+  <div class="stat-box accent"><small>Orders · 30 days</small><strong>{{ kpis.orders }}</strong>
+    <span class="stat-sub">{{ money(kpis.aov) }} avg order value</span></div>
+  <div class="stat-box"><small>Customers served</small><strong>{{ kpis.customers }}</strong>
+    <span class="stat-sub">distinct in 30 days</span></div>
+  <div class="stat-box"><small>Best seller</small><strong class="small-strong">{{ kpis.top_item }}</strong>
+    <span class="stat-sub">{{ kpis.top_qty }} plates sold</span></div>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Daily revenue · last 14 days</h2>
+    <span class="muted">bar height = ₹ revenue · count of orders below</span></div>
+  <div class="bar-chart tall">
+    {% for c in chart %}
+    <div class="bar-col" title="{{ money(c.value) }} across {{ c.orders }} orders">
+      <span class="bar-val">{{ '₹%.1fk'|format(c.value / 1000) if c.value >= 1000 else money(c.value) }}</span>
+      <div class="bar-track"><div class="bar" style="height: {{ c.pct if c.pct > 2 else 2 }}%"></div></div>
+      <span class="bar-label">{{ c.label }}<small>{{ c.dow }}</small></span>
+      <span class="bar-sub">{{ c.orders }} ord</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="panel-grid">
+  <section class="panel">
+    <div class="panel-head"><h2>Top dishes · 30 days</h2></div>
+    <div class="hbar-list">
+      {% for t in top_items %}
+      <div class="hbar-row">
+        <span class="hbar-name">{{ t.name }}</span>
+        <div class="hbar-track"><div class="hbar-fill" style="width: {{ t.pct }}%"></div></div>
+        <span class="hbar-val">{{ t.qty }} · {{ money(t.revenue) }}</span>
+      </div>
+      {% else %}<p class="muted">No data yet.</p>{% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Order status mix · 30 days</h2></div>
+    <div class="split-stack">
+      {% set colors = ['E8A33D','C75B39','7C6A9E','2E8B57','4A90D9','5B8C5A','B34A3F'] %}
+      {% for s in status_split %}
+      <div class="split-seg" style="flex-basis:{{ s.pct }}%;background:#{{ colors[loop.index0 % (colors|length)] }}"
+           title="{{ s.label }}: {{ s.count }}"></div>
+      {% endfor %}
+    </div>
+    <ul class="split-legend">
+      {% for s in status_split %}
+      <li><span class="dot" style="background:#{{ colors[loop.index0 % (colors|length)] }}"></span>
+        {{ s.label }} <strong>{{ s.count }}</strong> <small>{{ s.pct }}%</small></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<div class="panel-grid">
+  <section class="panel">
+    <div class="panel-head"><h2>Order channels · 30 days</h2></div>
+    <div class="type-split">
+      {% for t in type_split %}
+      <div class="type-card">
+        <span class="type-icon">{{ t.icon }}</span>
+        <strong>{{ t.count }}</strong>
+        <small>{{ t.type }} · {{ t.pct }}%</small>
+        <span class="muted">{{ money(t.revenue) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Revenue by category · 30 days</h2></div>
+    <div class="hbar-list">
+      {% for c in cat_split %}
+      <div class="hbar-row">
+        <span class="hbar-name">{{ c.name }}</span>
+        <div class="hbar-track"><div class="hbar-fill alt" style="width: {{ c.pct }}%"></div></div>
+        <span class="hbar-val">{{ money(c.revenue) }} · {{ c.pct }}%</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Busiest hours · 30 days</h2></div>
+    <ul class="rank-list">
+      {% for h in peak_hours %}
+      <li><span class="rank-name">{{ h.label }}</span>
+        <div class="mini-track"><div class="mini-fill" style="width:{{ h.pct }}%"></div></div>
+        <strong>{{ h.c }}</strong></li>
+      {% endfor %}
+    </ul>
+    <div class="panel-head" style="margin-top:14px"><h2>Top customers · 30 days</h2></div>
+    <ul class="rank-list">
+      {% for c in top_custs %}
+      <li><span class="rank-name">{{ c.name }}</span>
+        <small class="muted">{{ c.phone }}</small>
+        <strong>{{ money(c.spent) }}</strong></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

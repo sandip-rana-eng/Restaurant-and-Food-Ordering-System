@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} · The Saffron Table{% endblock %}
+{% block content %}
+<section class="page-head slim">
+  <div class="container">
+    <p class="eyebrow">Order tracking</p>
+    <h1>Order #{{ order.id }}</h1>
+    <p class="page-sub">Placed {{ order.created_at|dt }} ·
+      {% if order.order_type == 'delivery' %}🛵 Delivery{% elif order.order_type == 'pickup' %}🥡 Pickup{% else %}🍽️ Dine-in · Table {{ order.table_number }}{% endif %}
+    </p>
+  </div>
+</section>
+
+<section class="section" data-order-id="{{ order.id }}" id="trackArea">
+  <div class="container track-grid">
+    <div class="card track-status-card">
+      <div class="track-top">
+        <div>
+          <span class="status-pill" id="statusPill" data-status="{{ order.status }}">
+            {{ STATUS_LABELS.get(order.status, order.status) }}
+          </span>
+          {% if order.status == 'cancelled' %}
+          <span class="badge badge-red">This order was cancelled</span>
+          {% endif %}
+        </div>
+        <small class="muted" id="updatedAt">Updated {{ order.updated_at|dt }}</small>
+      </div>
+
+      <ol class="timeline" id="timeline">
+        {% for s in steps %}
+        <li class="step {{ s.state }}">
+          <span class="step-dot"></span>
+          <span class="step-label">{{ s.label }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+
+      <div class="track-note">
+        {% if order.status in ('pending','confirmed') %}
+          We've received your order and the kitchen is confirming it. 🕐
+        {% elif order.status == 'preparing' %}
+          The chefs are on it — your food is being cooked fresh. 👨‍🍳
+        {% elif order.status == 'ready' %}
+          {% if order.order_type == 'delivery' %}Your order is packed and waiting for a rider. 🛍️
+          {% elif order.order_type == 'pickup' %}Ready for pickup at the counter! 🛍️
+          {% else %}Ready — bringing it to your table. 🍽️{% endif %}
+        {% elif order.status == 'out_for_delivery' %}
+          A rider is on the way to you. 🛵
+        {% elif order.status == 'completed' %}
+          Delivered with love. Enjoy your meal! 🌿
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card order-recap">
+      <h3>What you ordered</h3>
+      <ul class="recap-items">
+        {% for i in items %}
+        <li><span class="qty-badge">{{ i.quantity }}×</span>
+          <span class="recap-name">{{ i.name }}</span>
+          <span class="recap-price">{{ money(i.price * i.quantity) }}</span></li>
+        {% endfor %}
+      </ul>
+      <div class="recap-totals">
+        <div><span>Subtotal</span><span>{{ money(order.subtotal) }}</span></div>
+        <div><span>GST (5%)</span><span>{{ money(order.tax) }}</span></div>
+        {% if order.delivery_fee %}<div><span>Delivery fee</span><span>{{ money(order.delivery_fee) }}</span></div>{% endif %}
+        <div class="grand"><span>Total</span><strong>{{ money(order.total) }}</strong></div>
+      </div>
+      <div class="recap-meta">
+        <p><strong>{{ order.customer_name }}</strong> · {{ order.phone }}</p>
+        {% if order.delivery_address %}<p class="muted">📍 {{ order.delivery_address }}</p>{% endif %}
+        <p class="muted">Payment: {{ order.payment_method|upper }} ·
+          <span class="badge {{ 'badge-green' if order.payment_status == 'paid' else 'badge-amber' }}">
+            {{ 'Paid' if order.payment_status == 'paid' else 'Unpaid' }}</span></p>
+        {% if order.notes %}<p class="muted">📝 {{ order.notes }}</p>{% endif %}
+      </div>
+      <div class="track-actions">
+        <a class="btn btn-outline btn-block" href="{{ url_for('menu') }}">Order something else</a>
+        <a class="btn btn-ghost btn-block" href="{{ url_for('track') }}">Look up another order</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages.js') }}"></script>
+{% endblock %}

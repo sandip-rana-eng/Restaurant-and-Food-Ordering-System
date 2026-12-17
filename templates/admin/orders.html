@@ -1,0 +1,64 @@
+{% extends "admin/base.html" %}
+{% block title %}Orders{% endblock %}
+{% block heading %}Orders{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="chip-row">
+    <a class="chip {{ 'active' if not status }}" href="{{ url_for('admin.orders') }}">All <b>{{ counts.values()|sum }}</b></a>
+    {% for s in statuses %}
+    <a class="chip {{ 'active' if status == s }}" href="{{ url_for('admin.orders', status=s) }}">
+      {{ status_labels[s] }} <b>{{ counts.get(s, 0) }}</b></a>
+    {% endfor %}
+  </div>
+  <form class="search-box" method="get">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search #id, name or phone…">
+    <button class="btn btn-sm" type="submit">Search</button>
+  </form>
+</div>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Type</th><th>Items</th><th>Total</th>
+            <th>Payment</th><th>Placed</th><th style="width:170px">Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td><strong>#{{ o.id }}</strong></td>
+          <td>{{ o.customer_name }}<br><small class="muted">{{ o.phone }}</small></td>
+          <td><span class="type-tag {{ o.order_type }}">{{ {'delivery':'🛵','pickup':'🥡','dine-in':'🍽️'}[o.order_type] }} {{ o.order_type }}</span>
+              {% if o.table_number %}<br><small class="muted">Table {{ o.table_number }}</small>{% endif %}</td>
+          <td>{{ o.item_count }}</td>
+          <td><strong>{{ money(o.total) }}</strong></td>
+          <td>
+            <span class="badge {{ 'badge-green' if o.payment_status == 'paid' else 'badge-amber' }}">{{ o.payment_status }}</span>
+            <br><small class="muted">{{ o.payment_method|upper }}</small>
+          </td>
+          <td class="muted">{{ o.created_at|dt }}</td>
+          <td>
+            <select class="status-select" data-url="{{ url_for('admin.api_order_status', order_id=o.id) }}">
+              {% for s in statuses %}
+              <option value="{{ s }}" {{ 'selected' if o.status == s }}>{{ status_labels[s] }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td class="row-actions">
+            <button class="btn btn-sm" data-order-open="{{ o.id }}">View</button>
+            {% if o.payment_status == 'unpaid' and o.status not in ('cancelled',) %}
+            <button class="btn btn-sm btn-green" data-pay="{{ o.id }}"
+                    data-url="{{ url_for('admin.api_order_payment', order_id=o.id) }}">Mark paid</button>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="empty">No orders match this filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

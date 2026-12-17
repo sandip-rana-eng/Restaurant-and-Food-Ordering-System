@@ -1,0 +1,72 @@
+{% extends "admin/base.html" %}
+{% block title %}Deliveries{% endblock %}
+{% block heading %}Delivery dispatch{% endblock %}
+{% block content %}
+<div class="panel-grid">
+  <section class="panel span-2">
+    <div class="panel-head"><h2>Ready for dispatch</h2>
+      <span class="muted">packed orders waiting for a rider</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Address</th><th>Total</th><th>Ready since</th><th style="width:320px">Assign rider</th></tr></thead>
+        <tbody>
+          {% for o in ready_delivery %}
+          <tr>
+            <td><strong>#{{ o.id }}</strong></td>
+            <td>{{ o.name }}<br><small class="muted">{{ o.phone }}</small></td>
+            <td class="muted">{{ o.delivery_address }}</td>
+            <td>{{ money(o.total) }}</td>
+            <td class="muted">{{ o.created_at|dt }}</td>
+            <td class="row-actions">
+              <select class="driver-select" data-order="{{ o.id }}">
+                {% for d in drivers %}<option>{{ d }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-sm btn-primary" data-assign="{{ o.id }}">Dispatch</button>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="empty">No delivery orders are waiting for a rider. 🎉</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Live delivery board</h2>
+    <span class="muted">{{ deliveries|selectattr('status', 'ne', 'delivered')|list|length }} on the road</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Order</th><th>Rider</th><th>Customer</th><th>Address</th>
+          <th>Status</th><th>Assigned</th><th style="width:260px">Actions</th></tr></thead>
+      <tbody>
+        {% for d in deliveries %}
+        <tr class="{{ 'dim' if d.status == 'delivered' }}">
+          <td><strong>#{{ d.order_id }}</strong><br><small class="muted">{{ money(d.total) }}</small></td>
+          <td>{{ d.driver_name }}<br><small class="muted">{{ d.driver_phone }}</small></td>
+          <td>{{ d.customer_name }}</td>
+          <td class="muted">{{ d.delivery_address }}</td>
+          <td><span class="pill pill-del-{{ d.status }}">{{ d.status.replace('_',' ') }}</span></td>
+          <td class="muted">{{ d.assigned_at|dt if d.assigned_at else '—' }}
+              {% if d.delivered_at %}<br><small class="muted">✅ {{ d.delivered_at|dt }}</small>{% endif %}</td>
+          <td class="row-actions">
+            {% if d.status == 'assigned' %}
+            <button class="btn btn-sm btn-primary" data-del-status="{{ d.id }}" data-next="picked_up"
+                    data-url="{{ url_for('admin.api_delivery_status', delivery_id=d.id) }}">Picked up</button>
+            {% endif %}
+            {% if d.status == 'picked_up' %}
+            <button class="btn btn-sm btn-green" data-del-status="{{ d.id }}" data-next="delivered"
+                    data-url="{{ url_for('admin.api_delivery_status', delivery_id=d.id) }}">Mark delivered</button>
+            {% endif %}
+            {% if d.status == 'delivered' %}<span class="muted">completed ✓</span>{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">No deliveries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

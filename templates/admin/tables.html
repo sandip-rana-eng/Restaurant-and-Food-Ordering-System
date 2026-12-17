@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+{% block title %}Tables{% endblock %}
+{% block heading %}Floor & tables{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <p class="muted">Live floor status · {{ now_time }} · click a table to change its state</p>
+  <form class="inline-form" id="addTableForm">
+    <input type="number" name="number" placeholder="No." min="1" max="99" required style="width:70px">
+    <input type="number" name="seats" placeholder="Seats" min="1" max="30" value="4" required style="width:80px">
+    <input type="text" name="zone" placeholder="Zone" value="Main Hall" style="width:120px">
+    <button class="btn btn-primary btn-sm" type="submit">+ Add table</button>
+  </form>
+</div>
+
+<div class="table-grid">
+  {% for t in tables %}
+  <div class="table-card {{ t.status }}" data-table="{{ t.id }}">
+    <div class="table-num">T{{ t.number }}</div>
+    <div class="table-meta">
+      <strong>{{ t.seats }} seats</strong>
+      <small class="muted">{{ t.zone }}</small>
+    </div>
+    <span class="pill pill-table-{{ t.status }}">{{ t.status }}</span>
+    <div class="row-actions">
+      {% if t.status != 'available' %}
+      <button class="btn btn-sm btn-green" data-tbl="{{ t.id }}" data-next="available"
+              data-url="{{ url_for('admin.api_table_item', table_id=t.id) }}">Free</button>
+      {% endif %}
+      {% if t.status == 'available' %}
+      <button class="btn btn-sm" data-tbl="{{ t.id }}" data-next="reserved"
+              data-url="{{ url_for('admin.api_table_item', table_id=t.id) }}">Reserve</button>
+      {% endif %}
+      {% if t.status == 'reserved' %}
+      <button class="btn btn-sm" data-tbl="{{ t.id }}" data-next="occupied"
+              data-url="{{ url_for('admin.api_table_item', table_id=t.id) }}">Seat</button>
+      {% endif %}
+      <button class="btn btn-sm btn-red" data-del-table="{{ t.id }}"
+              data-url="{{ url_for('admin.api_table_item', table_id=t.id) }}">✕</button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="panel-grid">
+  <section class="panel">
+    <div class="panel-head"><h2>Active dine-in orders</h2></div>
+    <ul class="rank-list">
+      {% for a in active %}
+      <li><span class="rank-name">Table {{ a.number }} · {{ a.name }}</span>
+          <a class="link" href="{{ url_for('admin.orders') }}">#{{ a.id }}</a>
+          <span class="pill pill-{{ a.status }}">{{ STATUS_LABELS.get(a.status, a.status) }}</span></li>
+      {% else %}<li class="muted">No dine-in orders in the kitchen right now.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>Today's upcoming reservations</h2></div>
+    <ul class="rank-list">
+      {% for r in upcoming %}
+      <li><span class="rank-name">{{ r.reserved_at|dt('%I:%M %p') }} · {{ r.name }} ({{ r.party_size }})</span>
+          <small class="muted">{{ 'T' ~ r.table_number if r.table_number else 'no table' }}</small>
+          <span class="pill pill-res-{{ r.status }}">{{ r.status }}</span></li>
+      {% else %}<li class="muted">Nothing booked for the rest of today.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

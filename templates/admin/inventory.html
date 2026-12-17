@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block heading %}Inventory{% endblock %}
+{% block content %}
+<div class="stat-grid four">
+  <div class="stat-box"><small>Ingredients tracked</small><strong>{{ items|length }}</strong>
+    <span class="stat-sub">across suppliers</span></div>
+  <div class="stat-box"><small>Stock value</small><strong>{{ money(value) }}</strong>
+    <span class="stat-sub">at cost price</span></div>
+  <div class="stat-box {{ 'warn' if low else '' }}"><small>Below reorder level</small><strong>{{ low }}</strong>
+    <span class="stat-sub">needs restocking</span></div>
+  <div class="stat-box"><small>Status</small><strong>{{ 'Action needed' if low else 'All good' }}</strong>
+    <span class="stat-sub">{{ 'order soon' if low else 'kitchen stocked' }}</span></div>
+</div>
+
+<div class="toolbar">
+  <p class="muted">Quantities update live — restock as deliveries arrive from suppliers.</p>
+  <button class="btn btn-primary" id="addInvBtn">+ Add ingredient</button>
+</div>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Ingredient</th><th>In stock</th><th>Reorder level</th><th>Unit cost</th>
+          <th>Stock value</th><th>Supplier</th><th style="width:260px">Actions</th></tr></thead>
+      <tbody>
+        {% for i in items %}
+        {% set low_row = i.quantity <= i.reorder_level %}
+        <tr class="{{ 'row-warn' if low_row }}">
+          <td><strong>{{ i.name }}</strong>
+            {% if low_row %}<span class="badge badge-red">LOW</span>{% endif %}</td>
+          <td><strong class="{{ 'text-red' if low_row }}">{{ i.quantity }}</strong> {{ i.unit }}</td>
+          <td class="muted">{{ i.reorder_level }} {{ i.unit }}</td>
+          <td>{{ money(i.cost_per_unit) }}/{{ i.unit }}</td>
+          <td>{{ money(i.quantity * i.cost_per_unit) }}</td>
+          <td class="muted">{{ i.supplier or '—' }}</td>
+          <td class="row-actions">
+            <button class="btn btn-sm btn-green" data-restock="{{ i.id }}"
+                    data-url="{{ url_for('admin.api_inventory_restock', item_id=i.id) }}">+ Restock</button>
+            <button class="btn btn-sm" data-edit-inv="{{ i.id }}">Edit</button>
+            <button class="btn btn-sm btn-red" data-del-inv="{{ i.id }}"
+                    data-url="{{ url_for('admin.api_inventory_item', item_id=i.id) }}">✕</button>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">No inventory items yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div id="invPage" data-items='{{ items|tojson }}' hidden></div>
+{% endblock %}

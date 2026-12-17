@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff login · Saffron Table</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="login-body">
+<div class="login-card">
+  <div class="login-brand">
+    <svg viewBox="0 0 40 40" width="44" height="44"><circle cx="20" cy="20" r="19" fill="#C75B39"/><path d="M26 30c-3.5-1.5-5-5-4.5-9 .5-4 3-7.5 7-9-.5 4.5-1 8-3.5 11.5-1.5 2-1 4.5 1 6.5z" fill="#FDF8F3"/><path d="M13 10v9a3 3 0 0 0 3 3v8" stroke="#FDF8F3" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+    <h1>The Saffron Table</h1>
+    <p>Staff &amp; database console</p>
+  </div>
+  {% if error %}<div class="form-error" style="display:block">{{ error }}</div>{% endif %}
+  <form method="post">
+    <label class="field"><span>Username</span>
+      <input type="text" name="username" autocomplete="username" value="{{ request.args.get('username','') }}" required></label>
+    <label class="field"><span>Password</span>
+      <input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn btn-primary btn-block btn-lg" type="submit">Sign in</button>
+  </form>
+  <div class="login-hint">Demo credentials — <strong>admin</strong> / <strong>admin123</strong></div>
+  <a class="login-back" href="{{ url_for('index') }}">← Back to public site</a>
+</div>
+</body>
+</html>

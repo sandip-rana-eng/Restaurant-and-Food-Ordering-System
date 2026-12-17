@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Menu · The Saffron Table{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <p class="eyebrow">Order online</p>
+    <h1>Our menu</h1>
+    <p class="page-sub">Freshly cooked to order · {{ items|length }} dishes available today</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="menu-controls">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="menuSearch" placeholder="Search dishes…" autocomplete="off">
+      </div>
+      <div class="chip-row" id="catChips">
+        <button class="chip active" data-cat="all">All</button>
+        {% for c in categories %}
+        <button class="chip" data-cat="{{ c.name }}">{{ c.name }}</button>
+        {% endfor %}
+      </div>
+      <label class="veg-toggle">
+        <input type="checkbox" id="vegOnly">
+        <span class="veg-switch"></span> Veg only
+      </label>
+    </div>
+
+    <div class="dish-grid" id="menu-grid">
+      {% for m in items %}
+      <article class="dish-card menu-card"
+               data-name="{{ m.name|lower }}" data-cat="{{ m.category }}"
+               data-veg="{{ m.is_veg }}" data-desc="{{ m.description|lower }}">
+        <div class="dish-media">
+          {% if m.image %}
+          <img src="{{ url_for('static', filename='images/' + m.image) }}" alt="{{ m.name }}" loading="lazy">
+          {% else %}
+          <div class="emoji-tile">{{ CATEGORY_EMOJI.get(m.category, '🍽️') }}</div>
+          {% endif %}
+          <span class="veg-dot {{ 'nonveg' if not m.is_veg else '' }}"></span>
+          {% if m.is_featured %}<span class="fav-badge">★ Chef's pick</span>{% endif %}
+        </div>
+        <div class="dish-body">
+          <small class="dish-cat">{{ m.category }} · {{ m.prep_time_min }} min</small>
+          <h3>{{ m.name }}</h3>
+          <p>{{ m.description }}</p>
+          <div class="dish-foot">
+            <span class="price">{{ money(m.price) }}</span>
+            <button class="btn btn-add" data-add data-id="{{ m.id }}" data-name="{{ m.name }}" data-price="{{ m.price }}" data-veg="{{ m.is_veg }}" data-img="{{ m.image or '' }}">Add +</button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="empty-state" id="menuEmpty" hidden>No dishes match your filters — try another category or clear the search.</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages.js') }}"></script>
+{% endblock %}

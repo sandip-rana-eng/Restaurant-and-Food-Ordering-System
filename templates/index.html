@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-bg" style="background-image:url('{{ url_for('static', filename='images/hero.jpg') }}')"></div>
+  <div class="hero-shade"></div>
+  <div class="container hero-inner">
+    <p class="eyebrow">Kolkata · Since 2016</p>
+    <h1>Warm plates,<br>honest flavours.</h1>
+    <p class="hero-sub">Order your favourites for delivery or pickup, or reserve a table — our kitchen has been simmering classics from Bengal and beyond for a decade.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('menu') }}">Order now</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('reservations_page') }}">Reserve a table</a>
+    </div>
+    <div class="hero-badges">
+      <span>⏱ 30-min delivery</span><span>🌿 100% veg options</span><span>⭐ 4.8 rating</span>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="container strip-grid">
+    <div class="strip-item"><span>🥗</span><div><strong>Fresh daily</strong><small>Ingredients from the morning market</small></div></div>
+    <div class="strip-item"><span>🛵</span><div><strong>Fast delivery</strong><small>Across Kolkata in under 45 minutes</small></div></div>
+    <div class="strip-item"><span>💳</span><div><strong>Pay your way</strong><small>Cash, card or UPI at checkout</small></div></div>
+    <div class="strip-item"><span>🍽️</span><div><strong>Table bookings</strong><small>Instant confirmation, live availability</small></div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div><p class="eyebrow">Guest favourites</p><h2>Featured this week</h2></div>
+      <a class="link-more" href="{{ url_for('menu') }}">View full menu →</a>
+    </div>
+    <div class="dish-grid">
+      {% for m in featured %}
+      <article class="dish-card">
+        <div class="dish-media">
+          {% if m.image %}
+          <img src="{{ url_for('static', filename='images/' + m.image) }}" alt="{{ m.name }}" loading="lazy">
+          {% else %}
+          <div class="emoji-tile">{{ CATEGORY_EMOJI.get(m.category, '🍽️') }}</div>
+          {% endif %}
+          <span class="veg-dot {{ 'nonveg' if not m.is_veg else '' }}" title="{{ 'Non-veg' if not m.is_veg else 'Veg' }}"></span>
+        </div>
+        <div class="dish-body">
+          <small class="dish-cat">{{ m.category }}</small>
+          <h3>{{ m.name }}</h3>
+          <p>{{ m.description }}</p>
+          <div class="dish-foot">
+            <span class="price">{{ money(m.price) }}</span>
+            <button class="btn btn-add" data-add data-id="{{ m.id }}" data-name="{{ m.name }}" data-price="{{ m.price }}" data-veg="{{ m.is_veg }}" data-img="{{ m.image or '' }}">Add +</button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><div><p class="eyebrow">Something for everyone</p><h2>Browse by category</h2></div></div>
+    <div class="cat-grid">
+      {% for c in categories %}
+      <a class="cat-card" href="{{ url_for('menu') }}#menu-grid">
+        <span class="cat-emoji">{{ CATEGORY_EMOJI.get(c.name, '🍽️') }}</span>
+        <strong>{{ c.name }}</strong>
+        <small>{{ c.items }} dishes</small>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container about-grid">
+    <div class="about-copy">
+      <p class="eyebrow">Our story</p>
+      <h2>A neighbourhood kitchen that became a Kolkata table</h2>
+      <p>We started with six tables and one tandoor on Park Street. Today The Saffron Table serves hundreds of guests every week — in the dining room, at the counter, and at homes across the city through our own ordering system.</p>
+      <p>Every order in this kitchen is tracked from cart to table: our staff manage the menu, kitchen, delivery fleet and stock live from one dashboard.</p>
+      <a class="btn btn-primary" href="{{ url_for('menu') }}">Explore the menu</a>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-card"><strong>{{ stats.dishes }}</strong><span>dishes on the menu</span></div>
+      <div class="stat-card"><strong>{{ '{:,}'.format(stats.orders) }}</strong><span>orders served</span></div>
+      <div class="stat-card"><strong>{{ '{:,}'.format(stats.customers) }}</strong><span>happy customers</span></div>
+      <div class="stat-card"><strong>4.8★</strong><span>average rating</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-banner">
+  <div class="container cta-inner">
+    <div>
+      <h2>Hungry? Your table is waiting.</h2>
+      <p>Reserve in seconds — we'll hold your table and confirm by SMS.</p>
+    </div>
+    <a class="btn btn-light btn-lg" href="{{ url_for('reservations_page') }}">Book a table</a>
+  </div>
+</section>
+{% endblock %}

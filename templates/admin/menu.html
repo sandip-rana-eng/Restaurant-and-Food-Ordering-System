@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block title %}Menu{% endblock %}
+{% block heading %}Menu management{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <p class="muted">{{ items|length }} dishes · {{ items|selectattr('is_available')|list|length }} available</p>
+  <button class="btn btn-primary" id="addDishBtn">+ Add dish</button>
+</div>
+
+<div class="item-grid" id="menuPage" data-categories='{{ categories|tojson }}' data-items='{{ items|tojson }}'>
+  {% for m in items %}
+  <article class="item-card {{ 'off' if not m.is_available }}" data-item="{{ m.id }}">
+    <div class="item-media">
+      {% if m.image %}
+      <img src="{{ url_for('static', filename='images/' + m.image) }}" alt="{{ m.name }}">
+      {% else %}
+      <div class="emoji-tile">{{ CATEGORY_EMOJI.get(m.category, '🍽️') }}</div>
+      {% endif %}
+      <label class="switch" title="Availability">
+        <input type="checkbox" class="avail-toggle" data-url="{{ url_for('admin.api_menu_toggle', item_id=m.id) }}"
+               {{ 'checked' if m.is_available }}>
+        <span></span>
+      </label>
+    </div>
+    <div class="item-body">
+      <small class="muted">{{ m.category }} · {{ m.prep_time_min }} min</small>
+      <h3>{{ m.name }} {% if not m.is_veg %}<span class="veg-tag nonveg">NON-VEG</span>{% else %}<span class="veg-tag">VEG</span>{% endif %}</h3>
+      <p class="muted two-line">{{ m.description }}</p>
+      <div class="item-foot">
+        <strong class="price">{{ money(m.price) }}</strong>
+        <div>
+          {% if m.is_featured %}<span class="fav-chip">★ pick</span>{% endif %}
+          <button class="btn btn-sm" data-edit-dish="{{ m.id }}">Edit</button>
+          <button class="btn btn-sm btn-red" data-del-dish="{{ m.id }}">Delete</button>
+        </div>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

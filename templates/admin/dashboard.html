@@ -1,0 +1,88 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-box accent"><small>Orders today</small><strong>{{ stats.today_orders }}</strong>
+    <span class="stat-sub">{{ stats.active_orders }} active now</span></div>
+  <div class="stat-box accent"><small>Revenue today</small><strong>{{ money(stats.today_revenue) }}</strong>
+    <span class="stat-sub">excluding cancelled</span></div>
+  <div class="stat-box"><small>Reservations today</small><strong>{{ stats.today_reservations }}</strong>
+    <span class="stat-sub">{{ stats.pending_res }} awaiting confirmation</span></div>
+  <div class="stat-box"><small>Tables busy</small><strong>{{ stats.tables_busy }} / {{ stats.tables_total }}</strong>
+    <span class="stat-sub">dining room live</span></div>
+  <div class="stat-box {{ 'warn' if stats.low_stock else '' }}"><small>Low stock items</small>
+    <strong>{{ stats.low_stock }}</strong>
+    <span class="stat-sub"><a href="{{ url_for('admin.inventory') }}">open inventory →</a></span></div>
+  <div class="stat-box"><small>Deliveries en route</small><strong>{{ active_deliveries|length }}</strong>
+    <span class="stat-sub"><a href="{{ url_for('admin.deliveries') }}">dispatch board →</a></span></div>
+</div>
+
+<div class="panel-grid">
+  <section class="panel span-2">
+    <div class="panel-head"><h2>Revenue · last 7 days</h2><span class="muted">₹ per day</span></div>
+    <div class="bar-chart">
+      {% for c in chart %}
+      <div class="bar-col">
+        <span class="bar-val">{{ '₹%.1fk'|format(c.value / 1000) if c.value >= 1000 else money(c.value) }}</span>
+        <div class="bar-track"><div class="bar" style="height: {{ c.pct if c.pct > 2 else 2 }}%"></div></div>
+        <span class="bar-label">{{ c.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Top dishes · 7 days</h2></div>
+    <ul class="rank-list">
+      {% for t in top_items %}
+      <li><span class="rank">{{ loop.index }}</span><span class="rank-name">{{ t.name }}</span>
+          <strong>{{ t.qty }} sold</strong></li>
+      {% else %}<li class="muted">No sales yet this week.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+<div class="panel-grid">
+  <section class="panel span-2">
+    <div class="panel-head"><h2>Recent orders</h2>
+      <a class="link" href="{{ url_for('admin.orders') }}">View all →</a></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Customer</th><th>Type</th><th>Items</th><th>Total</th><th>Status</th><th>Placed</th></tr></thead>
+        <tbody>
+          {% for o in recent %}
+          <tr class="row-link" data-order-open="{{ o.id }}">
+            <td><strong>#{{ o.id }}</strong></td>
+            <td>{{ o.customer_name }}</td>
+            <td><span class="type-tag {{ o.order_type }}">{{ {'delivery':'🛵','pickup':'🥡','dine-in':'🍽️'}[o.order_type] }} {{ o.order_type }}</span></td>
+            <td>{{ o.item_count }}</td>
+            <td>{{ money(o.total) }}</td>
+            <td><span class="pill pill-{{ o.status }}">{{ status_labels.get(o.status, o.status) }}</span></td>
+            <td class="muted">{{ o.created_at|dt }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Stock alerts</h2></div>
+    <ul class="rank-list">
+      {% for s in low_stock %}
+      <li><span class="rank-name">{{ s.name }}</span>
+          <strong class="text-red">{{ s.quantity }} {{ s.unit }}</strong>
+          <small class="muted">min {{ s.reorder_level }}</small></li>
+      {% else %}<li class="muted">All ingredients above reorder level ✅</li>{% endfor %}
+    </ul>
+    <div class="panel-head" style="margin-top:16px"><h2>Riders on duty</h2></div>
+    <ul class="rank-list">
+      {% for d in active_deliveries %}
+      <li><span class="rank-name">{{ d.driver_name }}</span>
+          <a class="link" href="{{ url_for('admin.deliveries') }}">#{{ d.order_id }}</a></li>
+      {% else %}<li class="muted">No active deliveries.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

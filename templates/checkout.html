@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Checkout · The Saffron Table{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <p class="eyebrow">Almost there</p>
+    <h1>Checkout</h1>
+    <p class="page-sub">Confirm your details and we'll fire up the kitchen.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container checkout-grid">
+    <form class="card form-card" id="checkoutForm" novalidate>
+      <h2 class="form-title">1 · How would you like it?</h2>
+      <div class="type-row" id="typeRow">
+        <label class="type-opt">
+          <input type="radio" name="order_type" value="delivery" checked>
+          <span class="type-box">🛵<strong>Delivery</strong><small>45 min · ₹40 fee</small></span>
+        </label>
+        <label class="type-opt">
+          <input type="radio" name="order_type" value="pickup">
+          <span class="type-box">🥡<strong>Pickup</strong><small>Ready in 20 min · free</small></span>
+        </label>
+        <label class="type-opt">
+          <input type="radio" name="order_type" value="dine-in">
+          <span class="type-box">🍽️<strong>Dine-in</strong><small>Pick a table</small></span>
+        </label>
+      </div>
+
+      <div id="deliveryFields">
+        <label class="field">
+          <span>Delivery address</span>
+          <textarea name="address" id="addrInput" rows="2" placeholder="Flat / street / landmark, Kolkata"></textarea>
+        </label>
+      </div>
+
+      <div id="tableFields" hidden>
+        <label class="field">
+          <span>Choose your table</span>
+          <select name="table_id" id="tableSelect">
+            <option value="">Loading available tables…</option>
+          </select>
+        </label>
+        <p class="hint">Only tables free right now are shown. We'll hold it the moment you order.</p>
+      </div>
+
+      <h2 class="form-title">2 · Your details</h2>
+      <div class="field-row">
+        <label class="field"><span>Name *</span>
+          <input type="text" name="name" id="nameInput" placeholder="Your full name" autocomplete="name"></label>
+        <label class="field"><span>Mobile *</span>
+          <input type="tel" name="phone" id="phoneInput" placeholder="10-digit number" autocomplete="tel" maxlength="12"></label>
+      </div>
+      <label class="field"><span>Email (optional)</span>
+        <input type="email" name="email" id="emailInput" placeholder="you@example.com" autocomplete="email"></label>
+      <label class="field"><span>Notes for the kitchen</span>
+        <input type="text" name="notes" id="notesInput" placeholder="Less spicy, no onion…"></label>
+
+      <h2 class="form-title">3 · Payment method</h2>
+      <div class="type-row" id="payRow">
+        <label class="type-opt"><input type="radio" name="payment_method" value="upi" checked>
+          <span class="type-box pay">UPI<small>PhonePe / GPay</small></span></label>
+        <label class="type-opt"><input type="radio" name="payment_method" value="card">
+          <span class="type-box pay">💳 Card<small>Visa · Mastercard</small></span></label>
+        <label class="type-opt"><input type="radio" name="payment_method" value="cash">
+          <span class="type-box pay">Cash<small>On delivery / table</small></span></label>
+      </div>
+
+      <div class="form-error" id="checkoutError" hidden></div>
+      <button class="btn btn-primary btn-lg btn-block" type="submit" id="placeOrderBtn">Place order</button>
+      <p class="hint center">You'll be able to track your order live after placing it.</p>
+    </form>
+
+    <aside class="card summary-card">
+      <h2 class="form-title">Order summary</h2>
+      <div id="checkoutSummary"><p class="hint">Your cart is empty.</p></div>
+      <a class="btn btn-outline btn-block" href="{{ url_for('menu') }}">+ Add more dishes</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages.js') }}"></script>
+{% endblock %}

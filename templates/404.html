@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page not found · The Saffron Table{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container center-block">
+    <div class="big-emoji">🍽️</div>
+    <h1>404 — this plate is empty</h1>
+    <p>The page you were looking for isn't on the table.</p>
+    <div class="hero-cta" style="justify-content:center">
+      <a class="btn btn-primary" href="{{ url_for('index') }}">Back home</a>
+      <a class="btn btn-outline" href="{{ url_for('menu') }}">View menu</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

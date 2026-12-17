@@ -1,0 +1,57 @@
+{% extends "admin/base.html" %}
+{% block title %}Reservations{% endblock %}
+{% block heading %}Reservations{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="chip-row">
+    <a class="chip {{ 'active' if not status }}" href="{{ url_for('admin.reservations') }}">All <b>{{ counts.values()|sum }}</b></a>
+    {% for s in ('pending','confirmed','seated','completed','cancelled') %}
+    <a class="chip {{ 'active' if status == s }}" href="{{ url_for('admin.reservations', status=s) }}">
+      {{ s|capitalize }} <b>{{ counts.get(s, 0) }}</b></a>
+    {% endfor %}
+  </div>
+  <button class="btn btn-primary" id="addResBtn" data-tables='{{ tables|tojson }}'>+ New reservation</button>
+</div>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Guest</th><th>Party</th><th>When</th><th>Table</th><th>Notes</th>
+          <th>Status</th><th style="width:230px">Actions</th></tr></thead>
+      <tbody>
+        {% for r in reservations %}
+        <tr>
+          <td><strong>{{ r.name }}</strong><br><small class="muted">{{ r.phone }}</small></td>
+          <td>{{ r.party_size }} pax</td>
+          <td>{{ r.reserved_at|dayfmt('%a, %d %b') }}<br><small class="muted">{{ r.reserved_at|dt('%I:%M %p') }}</small></td>
+          <td>{{ 'Table ' ~ r.table_number if r.table_number else '<span class="muted">unassigned</span>'|safe }}</td>
+          <td class="muted">{{ r.notes or '—' }}</td>
+          <td><span class="pill pill-res-{{ r.status }}">{{ r.status }}</span></td>
+          <td class="row-actions">
+            {% if r.status == 'pending' %}
+            <button class="btn btn-sm btn-green" data-res="{{ r.id }}" data-next="confirmed"
+                    data-url="{{ url_for('admin.api_reservation_status', res_id=r.id) }}">Confirm</button>
+            {% endif %}
+            {% if r.status in ('pending','confirmed') %}
+            <button class="btn btn-sm" data-res="{{ r.id }}" data-next="seated"
+                    data-url="{{ url_for('admin.api_reservation_status', res_id=r.id) }}">Seat</button>
+            {% endif %}
+            {% if r.status == 'seated' %}
+            <button class="btn btn-sm btn-green" data-res="{{ r.id }}" data-next="completed"
+                    data-url="{{ url_for('admin.api_reservation_status', res_id=r.id) }}">Done</button>
+            {% endif %}
+            {% if r.status in ('pending','confirmed') %}
+            <button class="btn btn-sm btn-red" data-res="{{ r.id }}" data-next="cancelled"
+                    data-url="{{ url_for('admin.api_reservation_status', res_id=r.id) }}">Cancel</button>
+            {% endif %}
+            {% if r.status in ('completed','cancelled') %}<span class="muted">—</span>{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">No reservations in this state.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

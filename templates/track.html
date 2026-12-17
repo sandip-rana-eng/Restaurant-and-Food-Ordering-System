@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Track order · The Saffron Table{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <p class="eyebrow">Live status</p>
+    <h1>Track your order</h1>
+    <p class="page-sub">Enter the mobile number you ordered with.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container narrow">
+    <form class="card form-card" id="trackForm">
+      <label class="field"><span>Mobile number</span>
+        <div class="search-box big">
+          <input type="tel" id="trackPhone" placeholder="10-digit number" maxlength="12">
+          <button class="btn btn-primary" type="submit">Find orders</button>
+        </div>
+      </label>
+      <p class="form-error" id="trackError" hidden></p>
+    </form>
+
+    <div id="trackResults" class="track-list"></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages.js') }}"></script>
+{% endblock %}

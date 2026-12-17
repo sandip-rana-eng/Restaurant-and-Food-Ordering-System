@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Reservations · The Saffron Table{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <p class="eyebrow">Dine with us</p>
+    <h1>Reserve a table</h1>
+    <p class="page-sub">Instant hold on availability · confirm in minutes.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container checkout-grid">
+    <form class="card form-card" id="resForm">
+      <h2 class="form-title">Booking details</h2>
+      <div class="field-row">
+        <label class="field"><span>Name *</span>
+          <input type="text" id="resName" placeholder="Your full name"></label>
+        <label class="field"><span>Mobile *</span>
+          <input type="tel" id="resPhone" placeholder="10-digit number" maxlength="12"></label>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>Party size *</span>
+          <select id="resParty">
+            {% for n in range(1, 13) %}<option value="{{ n }}" {{ 'selected' if n == 2 }}>{{ n }} {{ 'guest' if n == 1 else 'guests' }}</option>{% endfor %}
+            <option value="14">14+ (call us)</option>
+          </select></label>
+        <label class="field"><span>Date *</span>
+          <input type="date" id="resDate"></label>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>Time *</span>
+          <select id="resTime">
+            {% for h in range(11, 23) %}
+            <option value="{{ '%02d:00'|format(h) }}">{{ h if h <= 12 else h - 12 }}:00 {{ 'PM' if h >= 12 else 'AM' }}</option>
+            {% if h != 22 %}<option value="{{ '%02d:30'|format(h) }}">{{ h if h <= 12 else h - 12 }}:30 {{ 'PM' if h >= 12 else 'AM' }}</option>{% endif %}
+            {% endfor %}
+          </select></label>
+        <label class="field"><span>Occasion (optional)</span>
+          <input type="text" id="resNotes" placeholder="Birthday, anniversary…"></label>
+      </div>
+      <div class="form-error" id="resError" hidden></div>
+      <button class="btn btn-primary btn-lg btn-block" type="submit" id="resSubmit">Request reservation</button>
+      <div class="success-box" id="resSuccess" hidden></div>
+      <p class="hint">A table is held instantly when free — we'll confirm by SMS shortly after.</p>
+    </form>
+
+    <aside class="card form-card">
+      <h2 class="form-title">Check an existing booking</h2>
+      <label class="field"><span>Mobile number</span>
+        <div class="search-box big">
+          <input type="tel" id="resLookupPhone" placeholder="10-digit number" maxlength="12">
+          <button class="btn btn-outline" type="button" id="resLookupBtn">Search</button>
+        </div>
+      </label>
+      <p class="form-error" id="resLookupError" hidden></p>
+      <div id="resLookupResults" class="track-list"></div>
+
+      <div class="info-box">
+        <h4>Good to know</h4>
+        <p>🕘 Kitchen open 11 AM – 11 PM daily</p>
+        <p>🪑 Tables held for 15 minutes past the booking time</p>
+        <p>🎉 Parties over 12? Call +91 33 4000 1234</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages.js') }}"></script>
+{% endblock %}

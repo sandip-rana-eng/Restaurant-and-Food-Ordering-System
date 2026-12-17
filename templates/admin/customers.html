@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}Customers{% endblock %}
+{% block heading %}Customers{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <p class="muted">{{ customers|length }} customers in the database</p>
+  <form class="search-box" method="get">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search name, phone or email…">
+    <button class="btn btn-sm" type="submit">Search</button>
+  </form>
+</div>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Orders</th><th>Total spent</th>
+          <th>Last order</th><th>Customer since</th><th></th></tr></thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          <td>{{ c.phone }}</td>
+          <td class="muted">{{ c.email or '—' }}</td>
+          <td>{{ c.orders }}</td>
+          <td><strong>{{ money(c.spent) }}</strong></td>
+          <td class="muted">{{ c.last_order|dt if c.last_order else '—' }}</td>
+          <td class="muted">{{ c.created_at|dayfmt }}</td>
+          <td><button class="btn btn-sm" data-cust-open="{{ c.id }}">History</button></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">No customers match “{{ q }}”.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

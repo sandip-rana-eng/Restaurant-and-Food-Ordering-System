@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% block title %}Order detail{% endblock %}
+{% block heading %}Order detail{% endblock %}
+{% block content %}
+<p class="muted">Order #{{ order_id }} — <a class="link" href="{{ url_for('admin.orders') }}">back to orders</a></p>
+<div class="panel" id="orderDetailPanel" data-order-id="{{ order_id }}">
+  <p class="muted">Loading order…</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const id = document.getElementById('orderDetailPanel').dataset.orderId;
+    if (window.SaffronAdmin) SaffronAdmin.renderOrderInto(document.getElementById('orderDetailPanel'), id);
+  });
+</script>
+{% endblock %}
