@@ -13,7 +13,7 @@ python3 app.py          # serves on http://0.0.0.0:5000
 The database (`restaurant.db`) is created and seeded automatically on first run.
 
 - **Public site:** `/` (home, menu, checkout, live order tracking, reservations)
-- **Admin console:** `/admin/login` — credentials **admin / admin123**
+- **Admin console:** `/admin/login` — use your configured admin credentials.
 
 ## What's inside
 
